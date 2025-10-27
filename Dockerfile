@@ -1,11 +1,11 @@
-FROM maven:3.9-amazoncorretto-21-debian
-
-RUN mkdir generator
-
-WORKDIR generator
-
-COPY . .
-
+# Этап 1 - сборка проекта в jar
+FROM maven:3.9-amazoncorretto-21-debian AS maven
+WORKDIR /generator
+COPY . /generator
 RUN mvn install
 
-CMD ["java", "-jar", "target/generator.jar"]
+# Этап 2 - указание как запустить проект
+FROM amazoncorretto:21
+WORKDIR /generator
+COPY --from=maven /generator/target/generator.jar generator.jar
+CMD ["java", "-jar", "generator.jar"]
